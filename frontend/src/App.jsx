@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import AsistenteIA from './AsistenteIA'
 
 const LIGAS = {
   "Premier League": ["Arsenal", "Aston Villa", "Bournemouth", "Brentford", "Brighton", "Chelsea", "Crystal Palace", "Everton", "Fulham", "Ipswich Town", "Leicester City", "Liverpool", "Manchester City", "Manchester United", "Newcastle", "Nottingham Forest", "Southampton", "Tottenham", "West Ham", "Wolves"],
@@ -89,6 +90,7 @@ function getEscudo(equipo) {
 }
 
 function App() {
+  const [vistaActiva, setVistaActiva] = useState('predictor')
   const [ligaLocal, setLigaLocal] = useState("Premier League")
   const [ligaVisitante, setLigaVisitante] = useState("Premier League")
   const [equipoLocal, setEquipoLocal] = useState("Arsenal")
@@ -219,16 +221,38 @@ function App() {
   return (
     <div className="app">
       <header className="header">
-        <div className="logo">
-          <span className="logo-icon">⚽</span>
-          <div>
-            <h1>Futbolómetro</h1>
-            <p>Predicción inteligente de partidos</p>
+        <div className="header-inner">
+          <div className="logo">
+            <span className="logo-icon">⚽</span>
+            <div>
+              <h1>Futbolómetro</h1>
+              <p>Predicción inteligente de partidos</p>
+            </div>
           </div>
+          <nav className="nav-tabs" aria-label="Vistas de Futbolómetro">
+            <button
+              type="button"
+              className={`nav-tab ${vistaActiva === 'predictor' ? 'active' : ''}`}
+              onClick={() => setVistaActiva('predictor')}
+            >
+              Predictor Clásico
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${vistaActiva === 'asistente' ? 'active' : ''}`}
+              onClick={() => setVistaActiva('asistente')}
+            >
+              Asistente IA
+            </button>
+          </nav>
         </div>
       </header>
 
       <main className="container">
+        {vistaActiva === 'asistente' ? (
+          <AsistenteIA />
+        ) : (
+          <>
         <div className="match-card">
           <div className="match-header">
             <h2>Nuevo Análisis de Partido</h2>
@@ -382,34 +406,68 @@ function App() {
               <div className="preprocess-section">
                 <h3>Preprocesamiento NLP (paso a paso)</h3>
                 <div className="preprocess-grid">
-                  {resultado.preprocesamiento_paso_a_paso.texto_normalizado && (
+                  {(resultado.preprocesamiento_paso_a_paso.normalizado ||
+                    resultado.preprocesamiento_paso_a_paso.texto_normalizado) && (
                     <div className="preprocess-item">
                       <h4>Texto normalizado</h4>
-                      <p>{resultado.preprocesamiento_paso_a_paso.texto_normalizado}</p>
+                      <p>
+                        {resultado.preprocesamiento_paso_a_paso.normalizado ||
+                          resultado.preprocesamiento_paso_a_paso.texto_normalizado}
+                      </p>
                     </div>
                   )}
                   {resultado.preprocesamiento_paso_a_paso.tokens && (
                     <div className="preprocess-item">
                       <h4>Tokens</h4>
-                      <p>{Array.isArray(resultado.preprocesamiento_paso_a_paso.tokens) ? resultado.preprocesamiento_paso_a_paso.tokens.join(" ") : resultado.preprocesamiento_paso_a_paso.tokens}</p>
+                      <p>
+                        {Array.isArray(resultado.preprocesamiento_paso_a_paso.tokens)
+                          ? resultado.preprocesamiento_paso_a_paso.tokens.join(' ')
+                          : resultado.preprocesamiento_paso_a_paso.tokens}
+                      </p>
                     </div>
                   )}
-                  {resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas && (
+                  {(resultado.preprocesamiento_paso_a_paso.stopwords_eliminadas ||
+                    resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas) && (
                     <div className="preprocess-item">
                       <h4>Stop words eliminadas</h4>
-                      <p>{Array.isArray(resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas) ? resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas.join(" ") : resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas}</p>
+                      <p>
+                        {Array.isArray(
+                          resultado.preprocesamiento_paso_a_paso.stopwords_eliminadas ||
+                            resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas
+                        )
+                          ? (
+                              resultado.preprocesamiento_paso_a_paso.stopwords_eliminadas ||
+                              resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas
+                            ).join(' ')
+                          : resultado.preprocesamiento_paso_a_paso.stopwords_eliminadas ||
+                            resultado.preprocesamiento_paso_a_paso.stop_words_eliminadas}
+                      </p>
                     </div>
                   )}
-                  {resultado.preprocesamiento_paso_a_paso.stemming_o_lemas && (
+                  {(resultado.preprocesamiento_paso_a_paso.terminos_reducidos ||
+                    resultado.preprocesamiento_paso_a_paso.stemming_o_lemas) && (
                     <div className="preprocess-item">
                       <h4>Stemming / Lemas</h4>
-                      <p>{Array.isArray(resultado.preprocesamiento_paso_a_paso.stemming_o_lemas) ? resultado.preprocesamiento_paso_a_paso.stemming_o_lemas.join(" ") : resultado.preprocesamiento_paso_a_paso.stemming_o_lemas}</p>
+                      <p>
+                        {Array.isArray(
+                          resultado.preprocesamiento_paso_a_paso.terminos_reducidos ||
+                            resultado.preprocesamiento_paso_a_paso.stemming_o_lemas
+                        )
+                          ? (
+                              resultado.preprocesamiento_paso_a_paso.terminos_reducidos ||
+                              resultado.preprocesamiento_paso_a_paso.stemming_o_lemas
+                            ).join(' ')
+                          : resultado.preprocesamiento_paso_a_paso.terminos_reducidos ||
+                            resultado.preprocesamiento_paso_a_paso.stemming_o_lemas}
+                      </p>
                     </div>
                   )}
                 </div>
               </div>
             )}
           </div>
+        )}
+          </>
         )}
       </main>
     </div>
