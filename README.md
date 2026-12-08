@@ -9,6 +9,32 @@ Sistema web completo que predice el resultado de un partido de fútbol (`local`,
 
 ---
 
+## Estructura del proyecto
+
+```text
+futbolometro/
+├── backend/                     # API FastAPI y Agente IA
+│   └── app/
+│       ├── main.py              # Entrada FastAPI (uvicorn backend.app.main:app)
+│       ├── schemas/             # Validación Pydantic (MatchPredictionRequest)
+│       ├── services/            # HybridPredictorService (carga artifacts/*.joblib)
+│       └── agent/               # Router (Patrón 7) + Tool Use (Patrón 1) + trazas
+├── src/                         # Pipeline reproducible de entrenamiento ML (1er parcial)
+├── frontend/                    # Aplicación Web React + Vite
+│   ├── public/audio/            # Himnos y audios de equipos
+│   └── src/
+│       ├── components/          # Header, TeamBadge, MatchPredictor, AsistenteIA
+│       ├── data/                # Ligas, escudos y mapeo de audios
+│       ├── services/            # Cliente HTTP centralizado (fetch a /api)
+│       └── styles/              # Estilos CSS
+├── tests/                       # Pruebas automatizadas pytest (1er parcial + 5 casos agente)
+├── docs/                        # Informes técnicos (.md y .pdf)
+├── artifacts/                   # Modelos entrenados (.joblib) y metrics.json
+└── logs/                        # Auditoría en vivo (agent_traces.jsonl)
+```
+
+---
+
 ## Línea base del Primer Parcial
 
 - **Repositorio grupal de origen:** `oscarvallar827/futbolometro`
@@ -62,7 +88,7 @@ LLM_TIMEOUT_SECONDS=15
 
 ```bash
 source .venv/bin/activate
-uvicorn api.main:app --reload --port 8000
+uvicorn backend.app.main:app --reload --port 8000
 ```
 
 Endpoints principales:
