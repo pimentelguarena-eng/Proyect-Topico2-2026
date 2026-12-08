@@ -23,5 +23,12 @@ data/raw/*.csv
 *.swp
 .DS_Store
 
-# Logs
+# Logs and traces
 *.log
+logs/
+
+# Environment variables
+.env
+
+# Testing cache
+.pytest_cache/

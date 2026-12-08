@@ -1,12 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from api.schemas import MatchPredictionRequest
-from api.service import HybridPredictorService
+
+from backend.app.agent.api_router import router as agent_router
+from backend.app.agent.orchestrator import AgentOrchestrator
+from backend.app.schemas.prediction import MatchPredictionRequest
+from backend.app.services.predictor_service import HybridPredictorService
 
 app = FastAPI(
     title="Futbolómetro API - Proyecto Integrador",
-    description="Predicción híbrida de partidos combinando NLP sobre comentarios y estadísticas de goles/racha.",
-    version="1.0.0"
+    description="Predicción híbrida de partidos combinando NLP sobre comentarios, estadísticas y Agente IA.",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -17,16 +20,26 @@ app.add_middleware(
 )
 
 service = HybridPredictorService()
+orchestrator = AgentOrchestrator(predictor_service=service)
+app.state.predictor_service = service
+app.state.agent_orchestrator = orchestrator
+app.include_router(agent_router)
+
 
 @app.get("/api/health")
 def health_check():
     """Endpoint de estado del servicio."""
-    return {"status": "ok", "modelo_nlp_activo": service.metrics["modelo_nlp_en_produccion"]}
+    return {
+        "status": "ok",
+        "modelo_nlp_activo": service.metrics.get("modelo_nlp_en_produccion", "desconocido"),
+    }
+
 
 @app.get("/api/metrics")
 def obtener_metricas():
     """Devuelve las métricas de validación cruzada, prueba y comparación de modelos."""
     return service.metrics
+
 
 @app.post("/api/predict")
 def predecir(req: MatchPredictionRequest):
