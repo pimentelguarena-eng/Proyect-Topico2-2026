@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 from pydantic import BaseModel, Field, field_validator
 
-from api.service import HybridPredictorService
+from backend.app.services.predictor_service import HybridPredictorService
 from backend.app.agent.llm_client import DEFAULT_LLM_TIMEOUT, GeminiLLMClient
 from backend.app.agent.router import RouteDecision, clasificar_ruta
 from backend.app.agent.team_stats import obtener_estadisticas_partido

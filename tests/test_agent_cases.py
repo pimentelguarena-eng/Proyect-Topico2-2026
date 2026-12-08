@@ -2,8 +2,8 @@ import json
 from pathlib import Path
 from fastapi.testclient import TestClient
 
-from api.main import app, service
-from api.service import HybridPredictorService
+from backend.app.main import app, service
+from backend.app.services.predictor_service import HybridPredictorService
 from backend.app.agent.llm_client import GeminiLLMClient
 from backend.app.agent.orchestrator import AgentOrchestrator, MAX_TOOL_CALLS
 

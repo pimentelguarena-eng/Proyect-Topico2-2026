@@ -85,12 +85,10 @@ class HybridPredictorService:
 
     def predecir_partido(self, payload: dict) -> dict:
         """Calcula la predicción híbrida combinando NLP (comentarios) y estadísticas."""
-        # 1. Predicción de probabilidades desde el pipeline de NLP (comentarios)
         pred_nlp = self.predict(payload["comentario"])
         probs_nlp = pred_nlp["probabilities"]
         explicacion_nlp = pred_nlp["preprocesamiento"]
 
-        # 2. Predicción de probabilidades desde el modelo estadístico (goles y racha)
         self._verificar_modelo_stats()
         df_stats = pd.DataFrame([{col: payload[col] for col in FEATURES_STATS}])
         clases_stats = list(self.model_stats.classes_)
@@ -100,7 +98,6 @@ class HybridPredictorService:
             for i in range(len(clases_stats))
         }
 
-        # 3. Ensamble ponderado (Ej. 60% Estadísticas + 40% NLP Comentarios)
         w_stats = self.params["ensamble"]["peso_stats"]
         w_nlp = self.params["ensamble"]["peso_nlp"]
 
