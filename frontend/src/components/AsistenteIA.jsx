@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { consultarAgente } from '../services/api'
 
 const CASOS_RAPIDOS = [
   {
@@ -56,23 +57,7 @@ function AsistenteIA() {
     setRespuestaData(null)
 
     try {
-      const res = await fetch('/api/v1/agent/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mensaje: textoConsulta,
-          simular_fallo: flagFallo,
-        }),
-      })
-
-      const data = await res.json()
-      if (!res.ok) {
-        const detalle = Array.isArray(data?.detail)
-          ? data.detail.map((d) => d.msg).join(' · ')
-          : data?.detail || 'Error al procesar la consulta del agente'
-        throw new Error(detalle)
-      }
-
+      const data = await consultarAgente(textoConsulta, flagFallo)
       setRespuestaData(data)
       setTrazaAbierta(true)
     } catch (err) {
